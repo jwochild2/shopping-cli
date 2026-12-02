@@ -1,4 +1,4 @@
-"""Публичные декораторы."""
+"""Публичные декораторы"""
 
 from .tools import count_calls, log_calls, retry
 

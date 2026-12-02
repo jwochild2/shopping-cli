@@ -1,4 +1,4 @@
-"""Публичный интерфейс приложения для обработки товаров."""
+"""Публичный интерфейс приложения для обработки товаров"""
 
 from .analyzers import ShoppingCart
 from .decorators import count_calls, log_calls, retry

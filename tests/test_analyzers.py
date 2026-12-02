@@ -1,4 +1,4 @@
-"""Проверки поведения корзины."""
+"""Проверки поведения корзины"""
 
 import unittest
 
@@ -6,7 +6,7 @@ from shoppingcli import ShoppingCart, create_category_filter, create_discount_ap
 
 
 class CartTests(unittest.TestCase):
-    """Проверки истории и текстового представления."""
+    """Проверки истории и текстового представления"""
 
     def test_cart_applies_operations_and_keeps_history(self) -> None:
         cart = ShoppingCart([{"name": "Книга", "price": 500, "category": "books"}])

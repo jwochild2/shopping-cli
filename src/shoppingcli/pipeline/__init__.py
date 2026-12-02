@@ -1,4 +1,4 @@
-"""Публичный класс конвейера."""
+"""Публичный класс конвейера"""
 
 from .processor import CheckoutPipeline
 

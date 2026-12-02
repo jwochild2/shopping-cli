@@ -1,4 +1,4 @@
-"""Публичные классы для анализа товаров."""
+"""Публичные классы для анализа товаров"""
 
 from .analyzer import ShoppingCart
 from .statistics import summarize

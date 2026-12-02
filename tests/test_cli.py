@@ -1,4 +1,4 @@
-"""Проверки команд без изменения файлов в data/."""
+"""Проверки команд без изменения файлов в data/"""
 
 import io
 import json
@@ -12,7 +12,7 @@ import main
 
 
 class CliTests(unittest.TestCase):
-    """Проверки выполнения режимов и кодов выхода."""
+    """Проверки выполнения режимов и кодов выхода"""
 
     def setUp(self) -> None:
         directory = TemporaryDirectory()
@@ -25,7 +25,7 @@ class CliTests(unittest.TestCase):
         )
 
     def run_cli(self, *args: str) -> tuple[int, str, str]:
-        """Вызвать main с временным журналом и собрать вывод."""
+        """Вызвать main с временным журналом и собрать вывод"""
         stdout, stderr = io.StringIO(), io.StringIO()
         with patch.object(main, "LOG_PATH", self.log_path):
             with patch("sys.argv", ["main.py", *args]):

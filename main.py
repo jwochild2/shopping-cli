@@ -1,4 +1,4 @@
-"""Консольная точка входа shopping-cli."""
+"""Консольная точка входа shopping-cli"""
 
 import argparse
 import logging
@@ -21,39 +21,10 @@ from shoppingcli.storage import DataFormatError, load_data, save_data
 LOG_PATH = Path(__file__).resolve().parent / "data" / "app.log"
 
 
-class LoggingParser(argparse.ArgumentParser):
-    """Дополнить обычное сообщение argparse записью ошибки в журнал."""
-
-    def __init__(self, logger: logging.Logger, *, description: str, epilog: str) -> None:
-        """Сохранить журнал для ошибок аргументов."""
-        super().__init__(description=description, epilog=epilog)
-        self.logger = logger
-
-    def error(self, message: str) -> None:
-        """Записать ошибку и завершиться с кодом argparse 2."""
-        self.logger.error("Неверные аргументы: %s", message)
-        super().error(message)
-
-
-def _percent(value: str) -> float:
-    number = float(value)
-    if not 0 <= number <= 100:
-        raise argparse.ArgumentTypeError("скидка должна быть от 0 до 100")
-    return number
-
-
-def _rate(value: str) -> float:
-    number = float(value)
-    if not math.isfinite(number) or number < 0:
-        raise argparse.ArgumentTypeError("налог должен быть конечным числом от 0")
-    return number
-
-
-def parse_args(logger: logging.Logger) -> argparse.Namespace:
-    """Прочитать пути, режим и настройки операций."""
-    parser = LoggingParser(
-        logger,
-        description="Обработка товаров из файла JSON.",
+def parse_args() -> argparse.Namespace:
+    """Прочитать команды и проверить значения скидки и налога"""
+    parser = argparse.ArgumentParser(
+        description="Обработка товаров из файла JSON",
         epilog="Пример: python3 main.py -i data/input.json --percent 15 --category electronics --rate 0.2",
     )
     parser.add_argument("-i", "--input", type=Path, required=True, help="путь к входному JSON")
@@ -62,16 +33,21 @@ def parse_args(logger: logging.Logger) -> argparse.Namespace:
     parser.add_argument("-m", "--mode", choices=("process", "analyze", "stats"),
                         default="process", help="сохранение, разбор корзины или статистика")
     parser.add_argument("-v", "--verbose", action="store_true", help="показать подробности выполнения")
-    parser.add_argument("--percent", type=_percent, help="скидка от 0 до 100")
+    parser.add_argument("--percent", type=float, help="скидка от 0 до 100")
     parser.add_argument("--category", type=str, help="точное имя категории")
-    parser.add_argument("--rate", type=_rate, help="ставка налога долей (0.2 означает 20%%)")
-    return parser.parse_args()
+    parser.add_argument("--rate", type=float, help="ставка налога долей (0.2 означает 20%%)")
+    args = parser.parse_args()
+    if args.percent is not None and not 0 <= args.percent <= 100:
+        parser.error("скидка должна быть от 0 до 100")
+    if args.rate is not None and not (0 <= args.rate < math.inf):
+        parser.error("налог должен быть конечным числом от 0")
+    return args
 
 
 def build_operations(args: argparse.Namespace) -> list[Operation]:
-    """Собрать действия из указанных пользователем настроек."""
+    """Собрать действия из указанных пользователем настроек"""
     operations = []
-    # Сначала выбираем товары, затем меняем их цены.
+    # Сначала выбираем товары, затем меняем их цены
     if args.category is not None:
         operations.append(create_category_filter(args.category))
     if args.percent is not None:
@@ -84,17 +60,17 @@ def build_operations(args: argparse.Namespace) -> list[Operation]:
 def mode_process(
     items: list[Item], operations: list[Operation], output: Path, logger: logging.Logger,
 ) -> None:
-    """Обработать товары конвейером и сохранить JSON."""
+    """Обработать товары конвейером и сохранить JSON"""
     result = CheckoutPipeline(operations).process(items, logger=logger)
     save_data(output, result)
-    logger.info("Сохранено товаров: %s. Файл: %s", len(result), output)
-    print(f"Сохранено товаров: {len(result)}. Файл: {output}")
+    logger.info("Сохранено товаров: %s — файл: %s", len(result), output)
+    print(f"Сохранено товаров: {len(result)} — файл: {output}")
 
 
 def mode_analyze(
     items: list[Item], operations: list[Operation], logger: logging.Logger,
 ) -> None:
-    """Применить операции через корзину и показать её историю."""
+    """Применить операции через корзину и показать её историю"""
     cart = ShoppingCart(items)
     for number, operation in enumerate(operations, 1):
         cart(operation)
@@ -102,11 +78,11 @@ def mode_analyze(
         logger.debug("Товары после шага: %s", cart.items)
     print(cart)
     print("История:", " → ".join(cart.history()) or "пусто")
-    logger.info("Анализ завершён. Товаров в корзине: %s", len(cart))
+    logger.info("Анализ завершён — товаров в корзине: %s", len(cart))
 
 
 def mode_stats(items: list[Item], logger: logging.Logger) -> None:
-    """Показать пять показателей по исходным товарам."""
+    """Показать пять показателей по исходным товарам"""
     for name, value in summarize(ShoppingCart(items)).items():
         if value is None:
             print(f"{name}: —")
@@ -115,16 +91,8 @@ def mode_stats(items: list[Item], logger: logging.Logger) -> None:
     logger.info("Статистика выведена для %s товаров", len(items))
 
 
-def _run(logger: logging.Logger, console: logging.StreamHandler) -> int:
-    logger.info("Запуск shopping-cli %s", __version__)
-    try:
-        args = parse_args(logger)
-    except SystemExit as exit_request:
-        # argparse завершает разбор через SystemExit при --help или ошибке.
-        return int(exit_request.code)
-    if args.verbose:
-        console.setLevel(logging.DEBUG)
-        logger.debug("Подробный вывод включён для shopping-cli %s", __version__)
+def run(args: argparse.Namespace, logger: logging.Logger) -> int:
+    """Загрузить товары и выполнить выбранный режим"""
     logger.info("Аргументы: %s", vars(args))
     logger.info("Режим: %s", args.mode)
 
@@ -141,7 +109,7 @@ def _run(logger: logging.Logger, console: logging.StreamHandler) -> int:
     logger.debug("Исходные товары: %s", items)
     operations = build_operations(args)
     if args.mode != "stats" and not operations:
-        logger.warning("Операции не заданы. Товары оставлены без изменений.")
+        logger.warning("Операции не заданы — товары оставлены без изменений")
 
     try:
         if args.mode == "process":
@@ -150,7 +118,7 @@ def _run(logger: logging.Logger, console: logging.StreamHandler) -> int:
             mode_analyze(items, operations, logger)
         else:
             if operations:
-                logger.warning("Режим stats показывает исходные данные. Операции пропущены.")
+                logger.warning("Режим stats показывает исходные данные, поэтому операции пропущены")
             mode_stats(items, logger)
     except (OSError, UnicodeError) as error:
         logger.error("Ошибка записи «%s»: %s", args.output, error)
@@ -162,7 +130,7 @@ def _run(logger: logging.Logger, console: logging.StreamHandler) -> int:
 
 
 def main() -> int:
-    """Настроить журнал, запустить выбранный режим и вернуть код выхода."""
+    """Настроить журнал, запустить выбранный режим и вернуть код выхода"""
     logger = logging.Logger("shoppingcli", level=logging.DEBUG)
     try:
         LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -181,7 +149,19 @@ def main() -> int:
     logger.addHandler(file_handler)
     logger.addHandler(console)
     try:
-        code = _run(logger, console)
+        logger.info("Запуск shopping-cli %s", __version__)
+        try:
+            args = parse_args()
+        except SystemExit as result:
+            # argparse использует код 0 для справки и код 2 для ошибки
+            code = int(result.code)
+            if code != 0:
+                logger.error("Проверьте аргументы командной строки")
+        else:
+            if args.verbose:
+                console.setLevel(logging.DEBUG)
+            code = run(args, logger)
+
         logger.info("Завершение с кодом %s", code)
         return code
     finally:

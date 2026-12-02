@@ -1,4 +1,4 @@
-"""Проверки декораторов из ЛР8."""
+"""Проверки декораторов из ЛР8"""
 
 import unittest
 from contextlib import redirect_stdout
@@ -8,7 +8,7 @@ from shoppingcli.decorators import count_calls, log_calls, retry
 
 
 class DecoratorTests(unittest.TestCase):
-    """Проверки вывода, счётчика и повторов."""
+    """Проверки вывода, счётчика и повторов"""
 
     def test_log_keeps_result_and_name(self) -> None:
         @log_calls

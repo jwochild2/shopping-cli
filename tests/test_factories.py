@@ -1,4 +1,4 @@
-"""Проверки замыканий из ЛР8."""
+"""Проверки замыканий из ЛР8"""
 
 import unittest
 
@@ -12,7 +12,7 @@ from shoppingcli.models import Item
 
 
 class FactoryTests(unittest.TestCase):
-    """Проверки скидки, фильтра, налога и порядка шагов."""
+    """Проверки скидки, фильтра, налога и порядка шагов"""
 
     items: list[Item] = [
         {"name": "Ноутбук", "price": 50000, "category": "electronics"},

@@ -1,4 +1,4 @@
-"""Публичные фабрики операций."""
+"""Публичные фабрики операций"""
 
 from .transformers import (
     create_category_filter,

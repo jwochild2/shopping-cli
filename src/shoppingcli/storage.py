@@ -1,4 +1,4 @@
-"""Чтение, проверка и запись товаров в формате JSON."""
+"""Чтение, проверка и запись товаров в формате JSON"""
 
 import json
 import math
@@ -10,7 +10,7 @@ from .models import Item
 
 
 class DataFormatError(ValueError):
-    """В файле не удалось прочитать корректный список товаров."""
+    """В файле не удалось прочитать корректный список товаров"""
 
 
 def _finite_float(value: str) -> float:
@@ -33,7 +33,7 @@ def _validate_items(data: object) -> list[Item]:
         price = item.get("price")
         if type(price) not in (float, int) or price < 0:
             raise DataFormatError(f"товар №{index}, поле price должно быть числом от нуля")
-        # Скидка, налог и статистика работают с числами диапазона float.
+        # Скидка, налог и статистика работают с числами диапазона float
         try:
             float(price)
         except OverflowError as error:
@@ -42,7 +42,7 @@ def _validate_items(data: object) -> list[Item]:
 
 
 def load_data(path: Path, logger: Logger) -> list[Item]:
-    """Загрузить и проверить товары. Пустой файл даёт пустой список."""
+    """Загрузить и проверить товары, вернув пустой список для пустого файла"""
     if not path.is_file():
         if path.exists():
             raise OSError(f"путь «{path}» не является обычным файлом")
@@ -51,7 +51,7 @@ def load_data(path: Path, logger: Logger) -> list[Item]:
     try:
         raw = path.read_text(encoding="utf-8")
         if not raw.strip():
-            logger.warning("Файл «%s» пуст. Используется пустой список.", path)
+            logger.warning("Файл «%s» пуст — используется пустой список", path)
             return []
         data = json.loads(raw, parse_float=_finite_float, parse_constant=_finite_float)
         return _validate_items(data)
@@ -60,8 +60,8 @@ def load_data(path: Path, logger: Logger) -> list[Item]:
 
 
 def save_data(path: Path, items: list[Item]) -> None:
-    """Записать товары в UTF-8, создав недостающие каталоги."""
-    # Сначала готовим JSON, чтобы ошибка формата не затёрла старый результат.
+    """Записать товары в UTF-8, создав недостающие каталоги"""
+    # Сначала готовим JSON, чтобы ошибка формата не затёрла старый результат
     try:
         content = json.dumps(items, ensure_ascii=False, indent=2, allow_nan=False)
     except (ValueError, RecursionError) as error:

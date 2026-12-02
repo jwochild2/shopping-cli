@@ -1,4 +1,4 @@
-"""Проверки класса конвейера."""
+"""Проверки класса конвейера"""
 
 import unittest
 from contextlib import redirect_stdout
@@ -8,7 +8,7 @@ from shoppingcli import CheckoutPipeline, create_discount_applier, create_tax_ca
 
 
 class PipelineTests(unittest.TestCase):
-    """Проверки обработки, длины и перебора операций."""
+    """Проверки обработки, длины и перебора операций"""
 
     def test_iterates_over_operations_in_order(self) -> None:
         operations = [create_discount_applier(10), create_tax_calculator(0.2)]
