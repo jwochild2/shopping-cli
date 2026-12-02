@@ -1,0 +1,5 @@
+[
+  {"name": "Ноутбук", "price": 50000, "category": "electronics"},
+  {"name": "Книга", "price": 500, "category": "books"},
+  {"name": "Кофе", "price": 800, "category": "food"}
+]
