@@ -59,6 +59,13 @@ python3 main.py --help
 
 В проекте используется только стандартная библиотека. Устанавливать пакеты из `requirements.txt` не требуется.
 
+Если проект открыт на GitHub, получить его копию можно так:
+
+```bash
+git clone https://github.com/jwochild2/shopping-cli.git
+cd shopping-cli
+```
+
 ## 6. Что можно сделать с корзиной
 
 ```bash
@@ -131,7 +138,7 @@ python3 -m unittest discover tests -v
 - **Группа:** ИТ-1
 - **URL репозитория:** [jwochild2/shopping-cli](https://github.com/jwochild2/shopping-cli)
 
-Создайте на GitHub пустой публичный репозиторий `shopping-cli`. При создании оставьте поля добавления README, .gitignore и лицензии выключенными, поскольку эти файлы уже есть в проекте. Адрес уже указан в проекте. Если открыли папку из архива, удалённый адрес `origin` тоже настроен.
+Репозиторий на GitHub создан для этой лабораторной. Адрес уже указан в проекте. Если открыли папку из архива, удалённый адрес `origin` тоже настроен.
 
 ```bash
 git config --local user.name "Ваше имя"
