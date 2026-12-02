@@ -20,6 +20,8 @@ class CheckoutPipeline:
             if logger is None:
                 print("[pipeline]", number, operation.__name__, "->", items)
             else:
+                logger.info("Шаг %s (%s), товаров после шага: %s",
+                            number, operation.__name__, len(items))
                 logger.debug("[pipeline] %s %s -> %s", number, operation.__name__, items)
         return items
 
