@@ -33,52 +33,52 @@ class CliTests(unittest.TestCase):
                     code = main.main()
         return code, stdout.getvalue(), stderr.getvalue()
 
-    def test_process_writes_utf8_and_logs_steps(self) -> None:
-        output = self.root / "new" / "folder" / "output.json"
-        args = ("-i", str(self.input_path), "-o", str(output), "--percent", "10", "--rate", "0.2")
-        self.assertEqual(self.run_cli(*args)[0], 0)
-        code, _, stderr = self.run_cli(*args, "-v")
-        self.assertEqual(code, 0)
-        self.assertIn("[pipeline]", stderr)
-        self.assertIn("Книга", output.read_text(encoding="utf-8"))
-        self.assertEqual(json.loads(output.read_text(encoding="utf-8"))[0]["price"], 540)
-        log = self.log_path.read_text(encoding="utf-8")
-        self.assertIn("Шаг 2 (add_tax), товаров после шага: 1", log)
-        self.assertEqual(log.count("Завершение с кодом 0"), 2)
+    def test_modes_and_log(self) -> None:
+        with self.subTest('process и журнал'):
+            output = self.root / "new" / "folder" / "output.json"
+            args = ("-i", str(self.input_path), "-o", str(output), "--percent", "10", "--rate", "0.2")
+            self.assertEqual(self.run_cli(*args)[0], 0)
+            code, _, stderr = self.run_cli(*args, "-v")
+            self.assertEqual(code, 0)
+            self.assertIn("[pipeline]", stderr)
+            self.assertIn("Книга", output.read_text(encoding="utf-8"))
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8"))[0]["price"], 540)
+            log = self.log_path.read_text(encoding="utf-8")
+            self.assertIn("Шаг 2 (add_tax), товаров после шага: 1", log)
+            self.assertEqual(log.count("Завершение с кодом 0"), 2)
+        with self.subTest('analyze и stats'):
+            args = ("-i", str(self.input_path))
+            code, stdout, _ = self.run_cli(*args, "-m", "analyze", "--category", "missing")
+            self.assertEqual(code, 0)
+            self.assertIn("ShoppingCart(0 товаров:", stdout)
+            self.assertIn("История: filter_items", stdout)
+            code, stdout, _ = self.run_cli(*args, "-m", "stats")
+            self.assertEqual(code, 0)
+            self.assertIn("Количество товаров: 1", stdout)
+            self.assertIn("Общая стоимость: 500", stdout)
 
-    def test_analyze_and_stats(self) -> None:
-        args = ("-i", str(self.input_path))
-        code, stdout, _ = self.run_cli(*args, "-m", "analyze", "--category", "missing")
-        self.assertEqual(code, 0)
-        self.assertIn("ShoppingCart(0 товаров:", stdout)
-        self.assertIn("История: filter_items", stdout)
-        code, stdout, _ = self.run_cli(*args, "-m", "stats")
-        self.assertEqual(code, 0)
-        self.assertIn("Количество товаров: 1", stdout)
-        self.assertIn("Общая стоимость: 500", stdout)
 
-    def test_input_errors(self) -> None:
-        self.assertEqual(self.run_cli("-i", str(self.root / "missing.json"))[0], 1)
-        self.assertEqual(self.run_cli("-i", str(self.root))[0], 1)
-        for invalid in ("{", "{}", '[{"name":"Книга","price":true,"category":"books"}]',
-                        '[{"name":"Книга","price":NaN,"category":"books"}]'):
-            with self.subTest(invalid=invalid):
-                self.input_path.write_text(invalid, encoding="utf-8")
-                code, _, stderr = self.run_cli("-i", str(self.input_path))
-                self.assertEqual(code, 3)
-                self.assertIn("Ошибка формата", stderr)
-                self.assertNotIn("Traceback", stderr)
-
-    def test_empty_file_and_blocked_output(self) -> None:
-        self.input_path.write_text(" \n", encoding="utf-8")
-        output = self.root / "output.json"
-        code, _, stderr = self.run_cli("-i", str(self.input_path), "-o", str(output))
-        self.assertEqual(code, 0)
-        self.assertIn("пуст", stderr)
-        self.assertEqual(json.loads(output.read_text(encoding="utf-8")), [])
-        self.assertEqual(self.run_cli("-i", str(self.input_path), "-o", str(self.root))[0], 2)
-
-    def test_invalid_arguments(self) -> None:
-        for flag, value in (("--percent", "101"), ("--rate", "inf"), ("--mode", "bad")):
-            with self.subTest(flag=flag):
-                self.assertEqual(self.run_cli("-i", str(self.input_path), flag, value)[0], 2)
+    def test_files_and_arguments(self) -> None:
+        with self.subTest('ошибки чтения и формата'):
+            self.assertEqual(self.run_cli("-i", str(self.root / "missing.json"))[0], 1)
+            self.assertEqual(self.run_cli("-i", str(self.root))[0], 1)
+            for invalid in ("{", "{}", '[{"name":"Книга","price":true,"category":"books"}]',
+                            '[{"name":"Книга","price":NaN,"category":"books"}]'):
+                with self.subTest(invalid=invalid):
+                    self.input_path.write_text(invalid, encoding="utf-8")
+                    code, _, stderr = self.run_cli("-i", str(self.input_path))
+                    self.assertEqual(code, 3)
+                    self.assertIn("Ошибка формата", stderr)
+                    self.assertNotIn("Traceback", stderr)
+        with self.subTest('пустой файл и ошибка записи'):
+            self.input_path.write_text(" \n", encoding="utf-8")
+            output = self.root / "output.json"
+            code, _, stderr = self.run_cli("-i", str(self.input_path), "-o", str(output))
+            self.assertEqual(code, 0)
+            self.assertIn("пуст", stderr)
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), [])
+            self.assertEqual(self.run_cli("-i", str(self.input_path), "-o", str(self.root))[0], 2)
+        with self.subTest('неверные аргументы'):
+            for flag, value in (("--percent", "101"), ("--rate", "inf"), ("--mode", "bad")):
+                with self.subTest(flag=flag):
+                    self.assertEqual(self.run_cli("-i", str(self.input_path), flag, value)[0], 2)

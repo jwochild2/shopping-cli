@@ -24,14 +24,15 @@ class FactoryTests(unittest.TestCase):
         self.assertEqual(create_discount_applier(20)(self.items)[0]["price"], 40000)
         self.assertEqual(self.items[0]["price"], 50000)
 
-    def test_filter_and_empty_input(self) -> None:
-        self.assertEqual(create_category_filter("books")(self.items), [self.items[1]])
-        self.assertEqual(create_tax_calculator(0.2)([]), [])
 
-    def test_pipeline_discounts_then_applies_tax(self) -> None:
-        pipeline = create_pipeline([
-            create_category_filter("electronics"),
-            create_discount_applier(15),
-            create_tax_calculator(0.2),
-        ])
-        self.assertEqual(pipeline(self.items), [{**self.items[0], "price": 51000}])
+    def test_filter_and_price_pipeline(self) -> None:
+        with self.subTest('отдельные операции'):
+            self.assertEqual(create_category_filter("books")(self.items), [self.items[1]])
+            self.assertEqual(create_tax_calculator(0.2)([]), [])
+        with self.subTest('полная цепочка'):
+            pipeline = create_pipeline([
+                create_category_filter("electronics"),
+                create_discount_applier(15),
+                create_tax_calculator(0.2),
+            ])
+            self.assertEqual(pipeline(self.items), [{**self.items[0], "price": 51000}])

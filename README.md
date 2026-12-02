@@ -9,9 +9,9 @@
 
 ## Вариант и предметная область
 
-- **Вариант Л.Р. № 8:** `Closure_6` (вариант 6)
-- **Предметная область:** товары и корзина
-- **Данные:** список словарей в Python
+- Вариант Л.Р. № 8: `Closure_6` (вариант 6)
+- Предметная область: товары и корзина
+- Данные: список словарей в Python
 
 ## Почему JSON
 
@@ -68,13 +68,13 @@ python3 --version
 
 ## Примеры запуска
 
-**Посмотреть справку**
+Посмотреть справку
 
 ```bash
 python3 main.py --help
 ```
 
-**Пересчитать цену и сохранить результат (`process`)**
+Пересчитать цену и сохранить результат (`process`)
 
 ```bash
 python3 main.py -i data/input.json -o data/output.json -m process --category electronics --percent 15 --rate 0.2 -v
@@ -88,7 +88,7 @@ python3 main.py -i data/input.json -o data/output.json -m process --category ele
 
 Запуск без фильтров и пересчёта предупредит об этом и сохранит исходный список
 
-**Посмотреть корзину и историю действий (`analyze`)**
+Посмотреть корзину и историю действий (`analyze`)
 
 ```bash
 python3 main.py -i data/input.json -m analyze --category books --percent 10
@@ -96,7 +96,7 @@ python3 main.py -i data/input.json -m analyze --category books --percent 10
 
 Терминал покажет одну книгу и два действия: выбор категории и скидку
 
-**Посмотреть сводку по исходным товарам (`stats`)**
+Посмотреть сводку по исходным товарам (`stats`)
 
 ```bash
 python3 main.py -i data/input.json -m stats
@@ -106,7 +106,7 @@ python3 main.py -i data/input.json -m stats
 
 Для пустого списка вместо минимальной и максимальной цен выводится прочерк
 
-**Запустить демонстрацию всех режимов и двух ошибок**
+Запустить демонстрацию всех режимов и двух ошибок
 
 ```bash
 bash examples/demo_usage.sh
@@ -163,7 +163,7 @@ python3 -m unittest discover tests -v
 
 ## Автор и репозиторий
 
-- **Автор:** Лобанов Егор Дмитриевич
-- **Группа:** ИТ-1
-- **Вариант Л.Р. № 8:** `Closure_6`
-- **GitHub:** [jwochild2/shopping-cli](https://github.com/jwochild2/shopping-cli)
+- Автор: Лобанов Егор Дмитриевич
+- Группа: ИТ-1
+- Вариант Л.Р. № 8: `Closure_6`
+- GitHub: [jwochild2/shopping-cli](https://github.com/jwochild2/shopping-cli)

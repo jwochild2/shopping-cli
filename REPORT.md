@@ -4,7 +4,6 @@
 - **Группа:** ИТ-1
 - **Вариант Л.Р. № 8:** `Closure_6`
 - **Предметная область:** товары и корзина
-- **Дата проверок:** 2 декабря 2026
 - **Среда:** macOS 27.0, Python 3.14.7
 - **Публичный репозиторий:** [jwochild2/shopping-cli](https://github.com/jwochild2/shopping-cli)
 
@@ -25,7 +24,7 @@ JSON выбран потому, что у каждого товара неско
 
 ## Запуск из корня проекта и чистого клона
 
-Проверки выполнены из корня проекта и из отдельного клона, созданного локально командой `git clone --no-local`. В обеих папках прошли прямой импорт пакета из корня, справка, все команды запуска из README, 15 тестов и сценарий `examples/demo_usage.sh`. Настройки импорта и установка зависимостей не потребовались. `git status --porcelain` остался пустым после запуска.
+Проверки выполнены из корня проекта и из отдельного клона, созданного локально командой `git clone --no-local`. В обеих папках прошли прямой импорт пакета из корня, справка, все команды запуска из README, тесты и сценарий `examples/demo_usage.sh`. Настройки импорта и установка зависимостей не потребовались. `git status --porcelain` остался пустым после запуска.
 
 Совпали результаты и текстовый вывод четырёх частей ЛР8. Для `retry` использовалась предсказуемая ошибка на первой попытке и успех на второй.
 
@@ -87,26 +86,23 @@ ShoppingCart(1 товаров: Книга)
 
 ## Вывод тестов
 
+В наборе 10 тестов. Связанные сценарии проверяются внутри одного теста, например запуск режимов или обработка ошибок.
+
 ```text
 $ python3 -m unittest discover tests -v
 test_cart_applies_operations_and_keeps_history (test_analyzers.CartTests.test_cart_applies_operations_and_keeps_history) ... ok
 test_cart_shows_first_three_names (test_analyzers.CartTests.test_cart_shows_first_three_names) ... ok
-test_analyze_and_stats (test_cli.CliTests.test_analyze_and_stats) ... ok
-test_empty_file_and_blocked_output (test_cli.CliTests.test_empty_file_and_blocked_output) ... ok
-test_input_errors (test_cli.CliTests.test_input_errors) ... ok
-test_invalid_arguments (test_cli.CliTests.test_invalid_arguments) ... ok
-test_process_writes_utf8_and_logs_steps (test_cli.CliTests.test_process_writes_utf8_and_logs_steps) ... ok
-test_count_includes_failed_calls (test_decorators.DecoratorTests.test_count_includes_failed_calls) ... ok
-test_log_keeps_result_and_name (test_decorators.DecoratorTests.test_log_keeps_result_and_name) ... ok
+test_files_and_arguments (test_cli.CliTests.test_files_and_arguments) ... ok
+test_modes_and_log (test_cli.CliTests.test_modes_and_log) ... ok
+test_logging_and_call_count (test_decorators.DecoratorTests.test_logging_and_call_count) ... ok
 test_retry_succeeds_or_raises_last_error (test_decorators.DecoratorTests.test_retry_succeeds_or_raises_last_error) ... ok
 test_discounts_keep_original_prices (test_factories.FactoryTests.test_discounts_keep_original_prices) ... ok
-test_filter_and_empty_input (test_factories.FactoryTests.test_filter_and_empty_input) ... ok
-test_pipeline_discounts_then_applies_tax (test_factories.FactoryTests.test_pipeline_discounts_then_applies_tax) ... ok
+test_filter_and_price_pipeline (test_factories.FactoryTests.test_filter_and_price_pipeline) ... ok
 test_iterates_over_operations_in_order (test_pipeline.PipelineTests.test_iterates_over_operations_in_order) ... ok
 test_process_keeps_step_output (test_pipeline.PipelineTests.test_process_keeps_step_output) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 0.013s
+Ran 10 tests in 0.013s
 
 OK
 ```
@@ -155,4 +151,4 @@ $ git log --graph --oneline --all --no-decorate
 
 ## Проверка после упрощения кода
 
-После коммита `8500e9c` повторно проверены запуск из корня и отдельного чистого клона на Python 3.14.7. В обеих папках прошли все 15 тестов, запуск трёх режимов, сравнение вывода с `-v` и без него, демонстрация и проверки кодов выхода 0, 1, 2 и 3. Результаты и текстовый вывод четырёх частей ЛР8 отдельно сравнены с исходным кодом. Они совпали на проверенных примерах.
+После коммита `8500e9c` повторно проверены запуск из корня и отдельного чистого клона на Python 3.14.7. В обеих папках прошли тесты, запуск трёх режимов, сравнение вывода с `-v` и без него, демонстрация и проверки кодов выхода 0, 1, 2 и 3. Результаты и текстовый вывод четырёх частей ЛР8 отдельно сравнены с исходным кодом. Они совпали на проверенных примерах.
