@@ -1,28 +1,14 @@
-"""Декораторы из ЛР8."""
+"""Декораторы из ЛР8. Декоратор добавляет действие вокруг вызова функции."""
 
 from collections.abc import Callable
 from functools import wraps
-from typing import ParamSpec, Protocol, TypeVar, cast
-
-P = ParamSpec("P")
-R = TypeVar("R")
-R_co = TypeVar("R_co", covariant=True)
+from typing import Any
 
 
-class CountedFunction(Protocol[P, R_co]):
-    """Вызываемая функция с атрибутом числа вызовов."""
-
-    call_count: int
-
-    def __call__(self, *args: P.args, **kwargs: P.kwargs) -> R_co:
-        """Вызвать обёрнутую функцию."""
-        ...
-
-
-def log_calls(func: Callable[P, R]) -> Callable[P, R]:
-    """Печатать аргументы и возвращаемое значение."""
+def log_calls(func: Callable) -> Callable:
+    """Показать аргументы функции и результат её работы."""
     @wraps(func)
-    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
         print("[LOG]", func.__name__, args, kwargs)
         result = func(*args, **kwargs)
         print("[LOG] ->", result)
@@ -31,34 +17,33 @@ def log_calls(func: Callable[P, R]) -> Callable[P, R]:
     return wrapper
 
 
-def count_calls(func: Callable[P, R]) -> CountedFunction[P, R]:
-    """Считать все вызовы, включая завершившиеся исключением."""
+def count_calls(func: Callable) -> Callable:
+    """Посчитать, сколько раз вызвали функцию."""
     @wraps(func)
-    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
-        counted.call_count += 1
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        # Считаем вызов до запуска функции, даже если она выдаст ошибку.
+        wrapper.call_count += 1
         return func(*args, **kwargs)
 
-    counted = cast(CountedFunction[P, R], wrapper)
-    counted.call_count = 0
-    return counted
+    wrapper.call_count = 0
+    return wrapper
 
 
-def retry(times: int = 3) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    """Повторять вызов при ошибке, пока остаются попытки."""
+def retry(times: int = 3) -> Callable[[Callable], Callable]:
+    """Повторить запуск функции при ошибке."""
     if times < 1:
         raise ValueError("Число попыток должно быть положительным")
 
-    def decorator(func: Callable[P, R]) -> Callable[P, R]:
+    def decorator(func: Callable) -> Callable:
         @wraps(func)
-        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
             for attempt in range(1, times + 1):
                 try:
                     return func(*args, **kwargs)
                 except Exception as error:
                     print("[retry]", func.__name__, attempt, "/", times, ":", error)
                     if attempt == times:
-                        raise
-            raise AssertionError("Цикл повторов не выполнился")
+                        raise  # Вернуть последнюю ошибку, если попытки закончились.
 
         return wrapper
 

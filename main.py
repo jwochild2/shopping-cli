@@ -68,9 +68,10 @@ def parse_args(logger: logging.Logger) -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _operations(args: argparse.Namespace) -> list[Operation]:
+def build_operations(args: argparse.Namespace) -> list[Operation]:
+    """Собрать действия из указанных пользователем настроек."""
     operations = []
-    # В ЛР8 порядок такой же: категория, скидка, налог.
+    # Сначала выбираем товары, затем меняем их цены.
     if args.category is not None:
         operations.append(create_category_filter(args.category))
     if args.percent is not None:
@@ -80,18 +81,22 @@ def _operations(args: argparse.Namespace) -> list[Operation]:
     return operations
 
 
-def mode_process(items: list[Item], args: argparse.Namespace, logger: logging.Logger) -> None:
+def mode_process(
+    items: list[Item], operations: list[Operation], output: Path, logger: logging.Logger,
+) -> None:
     """Обработать товары конвейером и сохранить JSON."""
-    result = CheckoutPipeline(_operations(args)).process(items, logger=logger)
-    save_data(args.output, result)
-    logger.info("Сохранено товаров: %s. Файл: %s", len(result), args.output)
-    print(f"Сохранено товаров: {len(result)}. Файл: {args.output}")
+    result = CheckoutPipeline(operations).process(items, logger=logger)
+    save_data(output, result)
+    logger.info("Сохранено товаров: %s. Файл: %s", len(result), output)
+    print(f"Сохранено товаров: {len(result)}. Файл: {output}")
 
 
-def mode_analyze(items: list[Item], args: argparse.Namespace, logger: logging.Logger) -> None:
+def mode_analyze(
+    items: list[Item], operations: list[Operation], logger: logging.Logger,
+) -> None:
     """Применить операции через корзину и показать её историю."""
     cart = ShoppingCart(items)
-    for number, operation in enumerate(_operations(args), 1):
+    for number, operation in enumerate(operations, 1):
         cart(operation)
         logger.info("Шаг %s (%s), товаров после шага: %s", number, operation.__name__, len(cart))
         logger.debug("Товары после шага: %s", cart.items)
@@ -100,12 +105,13 @@ def mode_analyze(items: list[Item], args: argparse.Namespace, logger: logging.Lo
     logger.info("Анализ завершён. Товаров в корзине: %s", len(cart))
 
 
-def mode_stats(items: list[Item], args: argparse.Namespace, logger: logging.Logger) -> None:
+def mode_stats(items: list[Item], logger: logging.Logger) -> None:
     """Показать пять показателей по исходным товарам."""
-    if _operations(args):
-        logger.warning("Режим stats показывает исходные данные. Операции пропущены.")
     for name, value in summarize(ShoppingCart(items)).items():
-        print(f"{name}: {value if value is not None else '—'}")
+        if value is None:
+            print(f"{name}: —")
+        else:
+            print(f"{name}: {value}")
     logger.info("Статистика выведена для %s товаров", len(items))
 
 
@@ -133,12 +139,19 @@ def _run(logger: logging.Logger, console: logging.StreamHandler) -> int:
 
     logger.info("Загружено товаров: %s из %s", len(items), args.input)
     logger.debug("Исходные товары: %s", items)
-    if args.mode != "stats" and not _operations(args):
+    operations = build_operations(args)
+    if args.mode != "stats" and not operations:
         logger.warning("Операции не заданы. Товары оставлены без изменений.")
 
-    handlers = {"process": mode_process, "analyze": mode_analyze, "stats": mode_stats}
     try:
-        handlers[args.mode](items, args, logger)
+        if args.mode == "process":
+            mode_process(items, operations, args.output, logger)
+        elif args.mode == "analyze":
+            mode_analyze(items, operations, logger)
+        else:
+            if operations:
+                logger.warning("Режим stats показывает исходные данные. Операции пропущены.")
+            mode_stats(items, logger)
     except (OSError, UnicodeError) as error:
         logger.error("Ошибка записи «%s»: %s", args.output, error)
         return 2

@@ -19,7 +19,11 @@ def create_discount_applier(percent: float) -> Operation:
 def create_category_filter(category: str) -> Operation:
     """Создать фильтр по точному совпадению категории."""
     def filter_items(items: list[Item]) -> list[Item]:
-        return [item for item in items if item["category"] == category]
+        result = []
+        for item in items:
+            if item["category"] == category:
+                result.append(item)
+        return result
 
     return filter_items
 

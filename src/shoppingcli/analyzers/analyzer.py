@@ -27,10 +27,13 @@ class ShoppingCart:
 
     def __str__(self) -> str:
         """Показать количество товаров и до трёх названий."""
-        names = ", ".join(item["name"] for item in self.items[:3])
+        names = []
+        for item in self.items[:3]:
+            names.append(item["name"])
+        preview = ", ".join(names)
         if len(self.items) > 3:
-            names += "..."
-        return f"ShoppingCart({len(self)} товаров: {names})"
+            preview += "..."
+        return f"ShoppingCart({len(self)} товаров: {preview})"
 
     def history(self) -> list[str]:
         """Вернуть копию истории операций."""
