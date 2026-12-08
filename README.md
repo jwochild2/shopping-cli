@@ -61,7 +61,7 @@ shopping-cli/
 Все нужные библиотеки уже входят в Python
 
 ```bash
-git clone https://github.com/jwochild2/shopping-cli.git
+git clone -b lab11 https://github.com/jwochild2/shopping-cli.git
 cd shopping-cli
 python3 --version
 ```
@@ -167,3 +167,35 @@ python3 -m unittest discover tests -v
 - Группа: ИТ-1
 - Вариант Л.Р. № 8: `Closure_6`
 - GitHub: [jwochild2/shopping-cli](https://github.com/jwochild2/shopping-cli)
+
+## Логирование
+
+Без `--verbose` в терминале видны INFO, WARNING и ERROR. С этим флагом добавляются DEBUG-сообщения с промежуточными данными. Файл `data/app.log` хранит все четыре уровня и пополняется при каждом запуске.
+
+```bash
+python3 main.py -i data/input.json -m process --category electronics --percent 15 --rate 0.2
+python3 main.py -i data/input.json -m process --category electronics --percent 15 --rate 0.2 --verbose
+tail -n 25 data/app.log
+```
+
+## Отладка
+
+Для демонстрации используй исходный учебный скрипт. В отладчике введи `b 34`, затем `c`, чтобы остановиться на расчёте скидки.
+
+```bash
+python3 -m pdb examples/debug_lab11/buggy_cart.py
+python3 examples/debug_lab11/test_fixed_cart.py -v
+```
+
+Все семь ошибок, команды для пошагового показа и исправления описаны в [отчёте об отладке](REPORT_DEBUGGING.md).
+
+## Профилирование
+
+Первая команда показывает работу cProfile напрямую. Вторая печатает пять функций с самым большим суммарным временем и сравнивает три режима через timeit.
+
+```bash
+python3 -m cProfile -s cumulative main.py -i data/input.json -m process --percent 15
+python3 -m examples.profile_lab11
+```
+
+Фактические замеры и рекомендация по ускорению находятся в [отчёте о профилировании](REPORT_PROFILING.md).
