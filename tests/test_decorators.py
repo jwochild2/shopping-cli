@@ -1,8 +1,6 @@
 """Проверки декораторов из ЛР8"""
 
 import unittest
-from contextlib import redirect_stdout
-from io import StringIO
 
 from shoppingcli.decorators import count_calls, log_calls, retry
 
@@ -16,11 +14,11 @@ class DecoratorTests(unittest.TestCase):
             def add(first: int, second: int) -> int:
                 return first + second
 
-            output = StringIO()
-            with redirect_stdout(output):
+            with self.assertLogs("shoppingcli", level="DEBUG") as journal:
                 self.assertEqual(add(3, 5), 8)
             self.assertEqual(add.__name__, "add")
-            self.assertEqual(output.getvalue(), "[LOG] add (3, 5) {}\n[LOG] -> 8\n")
+            self.assertEqual([record.getMessage() for record in journal.records],
+                             ["[LOG] add (3, 5) {}", "[LOG] -> 8"])
         with self.subTest('счётчик вызовов'):
             @count_calls
             def get_value(fail: bool = False) -> int:
@@ -46,7 +44,7 @@ class DecoratorTests(unittest.TestCase):
                 raise ValueError(str(attempts))
             return "ok"
 
-        with redirect_stdout(StringIO()):
+        with self.assertLogs("shoppingcli", level="WARNING"):
             self.assertEqual(unstable(), "ok")
             with self.assertRaisesRegex(ValueError, "^5$"):
                 unstable()

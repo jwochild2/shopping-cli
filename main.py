@@ -15,6 +15,7 @@ from shoppingcli import (
     create_tax_calculator,
 )
 from shoppingcli.analyzers import summarize
+from shoppingcli.logger import setup_logging
 from shoppingcli.models import Item, Operation
 from shoppingcli.storage import DataFormatError, load_data, save_data
 
@@ -64,7 +65,6 @@ def mode_process(
     result = CheckoutPipeline(operations).process(items, logger=logger)
     save_data(output, result)
     logger.info("Сохранено товаров: %s — файл: %s", len(result), output)
-    print(f"Сохранено товаров: {len(result)} — файл: {output}")
 
 
 def mode_analyze(
@@ -131,41 +131,31 @@ def run(args: argparse.Namespace, logger: logging.Logger) -> int:
 
 def main() -> int:
     """Настроить журнал, запустить выбранный режим и вернуть код выхода"""
-    logger = logging.Logger("shoppingcli", level=logging.DEBUG)
     try:
-        LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-        file_handler = logging.FileHandler(LOG_PATH, mode="a", encoding="utf-8")
+        args = parse_args()
+    except SystemExit as result:
+        args = None
+        code = int(result.code)
+
+    try:
+        logger = setup_logging(LOG_PATH, verbose=args is not None and args.verbose)
     except OSError as error:
         print(f"Ошибка записи журнала «{LOG_PATH}»: {error}", file=sys.stderr)
         return 2
 
-    file_handler.setLevel(logging.INFO)
-    file_handler.setFormatter(logging.Formatter(
-        "[%(asctime)s] [%(levelname)s] %(message)s", datefmt="%Y-%m-%d %H:%M:%S",
-    ))
-    console = logging.StreamHandler()
-    console.setLevel(logging.WARNING)
-    console.setFormatter(logging.Formatter("[%(levelname)s] %(message)s"))
-    logger.addHandler(file_handler)
-    logger.addHandler(console)
     try:
         logger.info("Запуск shopping-cli %s", __version__)
-        try:
-            args = parse_args()
-        except SystemExit as result:
-            # argparse использует код 0 для справки и код 2 для ошибки
-            code = int(result.code)
-            if code != 0:
-                logger.error("Проверьте аргументы командной строки")
-        else:
-            if args.verbose:
-                console.setLevel(logging.DEBUG)
+        if args is not None:
             code = run(args, logger)
+        elif code != 0:
+            logger.error("Проверьте аргументы командной строки")
 
         logger.info("Завершение с кодом %s", code)
         return code
     finally:
-        file_handler.close()
+        for handler in list(logger.handlers):
+            logger.removeHandler(handler)
+            handler.close()
 
 
 if __name__ == "__main__":

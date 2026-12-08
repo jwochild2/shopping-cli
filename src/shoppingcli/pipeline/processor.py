@@ -1,7 +1,7 @@
 """Конвейер обработки товаров"""
 
 from collections.abc import Iterable, Iterator
-from logging import Logger
+from logging import Logger, getLogger
 
 from ..models import Item, Operation
 
@@ -15,14 +15,13 @@ class CheckoutPipeline:
 
     def process(self, items: list[Item], *, logger: Logger | None = None) -> list[Item]:
         """Обработать товары и записать каждый шаг"""
+        if logger is None:
+            logger = getLogger(__name__)
         for number, operation in enumerate(self._operations, 1):
             items = operation(items)
-            if logger is None:
-                print("[pipeline]", number, operation.__name__, "->", items)
-            else:
-                logger.info("Шаг %s (%s), товаров после шага: %s",
-                            number, operation.__name__, len(items))
-                logger.debug("[pipeline] %s %s -> %s", number, operation.__name__, items)
+            logger.info("Шаг %s (%s), товаров после шага: %s",
+                        number, operation.__name__, len(items))
+            logger.debug("[pipeline] %s %s -> %s", number, operation.__name__, items)
         return items
 
     def __len__(self) -> int:

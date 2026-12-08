@@ -37,13 +37,17 @@ class CliTests(unittest.TestCase):
         with self.subTest('process и журнал'):
             output = self.root / "new" / "folder" / "output.json"
             args = ("-i", str(self.input_path), "-o", str(output), "--percent", "10", "--rate", "0.2")
-            self.assertEqual(self.run_cli(*args)[0], 0)
+            code, _, quiet = self.run_cli(*args)
+            self.assertEqual(code, 0)
+            self.assertIn("[INFO]", quiet)
+            self.assertNotIn("[DEBUG]", quiet)
             code, _, stderr = self.run_cli(*args, "-v")
             self.assertEqual(code, 0)
             self.assertIn("[pipeline]", stderr)
             self.assertIn("Книга", output.read_text(encoding="utf-8"))
             self.assertEqual(json.loads(output.read_text(encoding="utf-8"))[0]["price"], 540)
             log = self.log_path.read_text(encoding="utf-8")
+            self.assertIn("[DEBUG] [pipeline]", log)
             self.assertIn("Шаг 2 (add_tax), товаров после шага: 1", log)
             self.assertEqual(log.count("Завершение с кодом 0"), 2)
         with self.subTest('analyze и stats'):

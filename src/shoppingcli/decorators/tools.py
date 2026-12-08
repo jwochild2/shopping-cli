@@ -3,15 +3,18 @@
 from collections.abc import Callable
 from functools import wraps
 from typing import Any
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def log_calls(func: Callable) -> Callable:
     """Показать аргументы функции и результат её работы"""
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        print("[LOG]", func.__name__, args, kwargs)
+        logger.debug("[LOG] %s %s %s", func.__name__, args, kwargs)
         result = func(*args, **kwargs)
-        print("[LOG] ->", result)
+        logger.debug("[LOG] -> %s", result)
         return result
 
     return wrapper
@@ -41,7 +44,7 @@ def retry(times: int = 3) -> Callable[[Callable], Callable]:
                 try:
                     return func(*args, **kwargs)
                 except Exception as error:
-                    print("[retry]", func.__name__, attempt, "/", times, ":", error)
+                    logger.warning("[retry] %s %s/%s: %s", func.__name__, attempt, times, error)
                     if attempt == times:
                         raise  # Вернуть последнюю ошибку, если попытки закончились
 
