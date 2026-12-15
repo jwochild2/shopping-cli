@@ -1,51 +1,89 @@
-"""Проверки декораторов из ЛР8"""
-
-import unittest
+import pytest
 
 from shoppingcli.decorators import count_calls, log_calls, retry
 
 
-class DecoratorTests(unittest.TestCase):
-    """Проверки вывода, счётчика и повторов"""
+def test_log_calls_records_call_and_result(journal):
+    @log_calls
+    def add(a, b):
+        return a + b
 
-    def test_logging_and_call_count(self) -> None:
-        with self.subTest('вывод и имя функции'):
-            @log_calls
-            def add(first: int, second: int) -> int:
-                return first + second
+    assert add(3, 5) == 8
 
-            with self.assertLogs("shoppingcli", level="DEBUG") as journal:
-                self.assertEqual(add(3, 5), 8)
-            self.assertEqual(add.__name__, "add")
-            self.assertEqual([record.getMessage() for record in journal.records],
-                             ["[LOG] add (3, 5) {}", "[LOG] -> 8"])
-        with self.subTest('счётчик вызовов'):
-            @count_calls
-            def get_value(fail: bool = False) -> int:
-                if fail:
-                    raise ValueError("ошибка")
-                return 42
-
-            self.assertEqual(get_value.call_count, 0)
-            self.assertEqual(get_value(), 42)
-            with self.assertRaises(ValueError):
-                get_value(fail=True)
-            self.assertEqual(get_value.call_count, 2)
+    assert "[LOG] add (3, 5) {}" in journal.messages
+    assert "[LOG] -> 8" in journal.messages
 
 
-    def test_retry_succeeds_or_raises_last_error(self) -> None:
-        attempts = 0
+def test_count_calls_increases():
+    @count_calls
+    def price():
+        return 500
 
-        @retry(3)
-        def unstable() -> str:
-            nonlocal attempts
-            attempts += 1
-            if attempts != 2:
-                raise ValueError(str(attempts))
-            return "ok"
+    assert price.call_count == 0
+    price()
+    price()
+    assert price.call_count == 2
 
-        with self.assertLogs("shoppingcli", level="WARNING"):
-            self.assertEqual(unstable(), "ok")
-            with self.assertRaisesRegex(ValueError, "^5$"):
-                unstable()
-        self.assertEqual(attempts, 5)
+
+def test_count_calls_includes_failed_call():
+    @count_calls
+    def fail():
+        raise ValueError("Ошибка")
+
+    with pytest.raises(ValueError):
+        fail()
+    assert fail.call_count == 1
+
+
+def test_functions_have_separate_counters():
+    @count_calls
+    def first():
+        return 1
+
+    @count_calls
+    def second():
+        return 2
+
+    first()
+    assert first.call_count == 1
+    assert second.call_count == 0
+
+
+def test_retry_succeeds_on_third_attempt():
+    attempts = 0
+
+    @retry(3)
+    def pay():
+        nonlocal attempts
+        attempts += 1
+        if attempts < 3:
+            raise ConnectionError("Нет связи")
+        return "Оплачено"
+
+    assert pay() == "Оплачено"
+    assert attempts == 3
+
+
+def test_retry_raises_last_error():
+    attempts = 0
+
+    @retry(3)
+    def pay():
+        nonlocal attempts
+        attempts += 1
+        raise ConnectionError(f"Попытка {attempts}")
+
+    with pytest.raises(ConnectionError, match="^Попытка 3$"):
+        pay()
+    assert attempts == 3
+
+
+@pytest.mark.parametrize("decorator", [log_calls, count_calls, retry(3)])
+def test_wraps_keeps_name_and_docstring(decorator):
+    @decorator
+    def price():
+        """Получить цену товара."""
+        return 500
+
+    assert price.__name__ == "price"
+    assert price.__doc__ == "Получить цену товара."

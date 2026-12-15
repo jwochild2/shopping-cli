@@ -1,6 +1,4 @@
-"""Проверки замыканий из ЛР8"""
-
-import unittest
+import pytest
 
 from shoppingcli.factories import (
     create_category_filter,
@@ -8,31 +6,44 @@ from shoppingcli.factories import (
     create_pipeline,
     create_tax_calculator,
 )
-from shoppingcli.models import Item
 
 
-class FactoryTests(unittest.TestCase):
-    """Проверки скидки, фильтра, налога и порядка шагов"""
-
-    items: list[Item] = [
-        {"name": "Ноутбук", "price": 50000, "category": "electronics"},
-        {"name": "Книга", "price": 500, "category": "books"},
-    ]
-
-    def test_discounts_keep_original_prices(self) -> None:
-        self.assertEqual(create_discount_applier(10)(self.items)[0]["price"], 45000)
-        self.assertEqual(create_discount_applier(20)(self.items)[0]["price"], 40000)
-        self.assertEqual(self.items[0]["price"], 50000)
+@pytest.mark.parametrize("percent, expected", [(0, 500), (10, 450), (100, 0)])
+def test_discount_changes_price(items, percent, expected):
+    discount = create_discount_applier(percent)
+    assert discount(items)[0]["price"] == expected
 
 
-    def test_filter_and_price_pipeline(self) -> None:
-        with self.subTest('отдельные операции'):
-            self.assertEqual(create_category_filter("books")(self.items), [self.items[1]])
-            self.assertEqual(create_tax_calculator(0.2)([]), [])
-        with self.subTest('полная цепочка'):
-            pipeline = create_pipeline([
-                create_category_filter("electronics"),
-                create_discount_applier(15),
-                create_tax_calculator(0.2),
-            ])
-            self.assertEqual(pipeline(self.items), [{**self.items[0], "price": 51000}])
+def test_discount_keeps_original_price(items):
+    discount = create_discount_applier(20)
+    discount(items)
+    assert items[0]["price"] == 500
+
+
+def test_filter_keeps_only_books(items):
+    books = create_category_filter("books")
+    assert books(items) == [items[0]]
+
+
+def test_tax_adds_twenty_percent(items):
+    tax = create_tax_calculator(0.2)
+    assert tax(items)[0]["price"] == 600
+
+
+def test_tax_accepts_empty_list():
+    tax = create_tax_calculator(0.2)
+    assert tax([]) == []
+
+
+def test_discounts_are_independent(items):
+    small = create_discount_applier(10)
+    large = create_discount_applier(20)
+    assert small(items)[0]["price"] == 450
+    assert large(items)[0]["price"] == 400
+
+
+def test_pipeline_adds_delivery_after_discount(items, add_delivery):
+    discount = create_discount_applier(10)
+    pipeline = create_pipeline([discount, add_delivery])
+    # Сначала скидка, потом доставка. Если поменять шаги, выйдет 540.
+    assert pipeline(items)[0]["price"] == 550
