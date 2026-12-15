@@ -25,6 +25,8 @@ shopping-cli/
 ├── LICENSE
 ├── README.md
 ├── REPORT.md
+├── REPORT_COVERAGE.md
+├── setup.cfg
 ├── requirements.txt
 ├── main.py                   # Запуск из терминала
 ├── data/
@@ -35,6 +37,7 @@ shopping-cli/
 ├── src/
 │   └── shoppingcli/
 │       ├── __init__.py
+│       ├── logger.py
 │       ├── models.py
 │       ├── storage.py
 │       ├── factories/        # Категория, скидка и налог
@@ -43,9 +46,11 @@ shopping-cli/
 │       └── pipeline/         # Выполнение действий по порядку
 └── tests/
     ├── __init__.py
+    ├── conftest.py
     ├── test_analyzers.py
     ├── test_cli.py
     ├── test_decorators.py
+    ├── test_edge_cases.py
     ├── test_factories.py
     └── test_pipeline.py
 ```
@@ -58,10 +63,10 @@ shopping-cli/
 
 Для запуска на macOS или Linux нужен Python 3.10 или новее
 
-Все нужные библиотеки уже входят в Python
+Для самой программы достаточно Python. Для тестов нужны pytest и coverage.
 
 ```bash
-git clone -b lab11 https://github.com/jwochild2/shopping-cli.git
+git clone -b lab12 https://github.com/jwochild2/shopping-cli.git
 cd shopping-cli
 python3 --version
 ```
@@ -153,13 +158,30 @@ bash examples/demo_usage.sh
 | `2` | Ошибка записи или неверные аргументы командной строки |
 | `3` | Ошибка формата или числовых данных |
 
-## Запуск тестов
+## Тестирование
+
+В корне проекта выполни команды
 
 ```bash
-python3 -m unittest discover tests -v
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+pytest tests/ -v
 ```
 
-Фактические результаты проверок и пример журнала находятся в [REPORT.md](REPORT.md)
+Прошли все 38 проверок. Чтобы проверить только скидки, фильтр, налог и порядок действий, выполни `pytest tests/test_factories.py -v`.
+
+## Покрытие кода
+
+В том же окружении выполни
+
+```bash
+coverage run -m pytest tests/ -v
+coverage report
+coverage html
+```
+
+Покрытие программы составило **95%**. Тесты выполнили 295 из 312 строк. Подробности есть в [отчёте ЛР12](REPORT_COVERAGE.md). Цветную подсветку строк можно посмотреть в браузере, открыв `htmlcov/index.html`.
 
 ## Автор и репозиторий
 
