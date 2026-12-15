@@ -45,5 +45,5 @@ def test_discounts_are_independent(items):
 def test_pipeline_adds_delivery_after_discount(items, add_delivery):
     discount = create_discount_applier(10)
     pipeline = create_pipeline([discount, add_delivery])
-    # Сначала скидка, потом доставка. Если поменять шаги, выйдет 540.
+    # Если добавить доставку до скидки, выйдет 540 рублей
     assert pipeline(items)[0]["price"] == 550

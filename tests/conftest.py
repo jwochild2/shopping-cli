@@ -5,7 +5,7 @@ import pytest
 
 @pytest.fixture
 def items():
-    # Каждый тест получает новый список товаров.
+    # У каждого теста свой список товаров
     return [
         {"name": "Книга", "price": 500, "category": "books"},
         {"name": "Мяч", "price": 300, "category": "sport"},
@@ -14,7 +14,7 @@ def items():
 
 @pytest.fixture
 def add_delivery():
-    # Добавляем к цене каждого товара 100 рублей за доставку.
+    # Прибавляем 100 рублей за доставку к каждой цене
     def delivery(goods):
         result = []
         for item in goods:
@@ -28,8 +28,7 @@ def add_delivery():
 
 @pytest.fixture
 def journal(caplog, monkeypatch):
-    # После запуска CLI журнал перестаёт передавать записи в pytest.
-    # Возвращаем передачу записей только на время этого теста.
+    # Включаем перехват записей на время теста
     logger = logging.getLogger("shoppingcli")
     monkeypatch.setattr(logger, "propagate", True)
     caplog.set_level(logging.DEBUG, logger="shoppingcli")
